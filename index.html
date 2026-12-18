@@ -710,10 +710,10 @@ function recipeHTML(r){
     ? '<section class="panel card-dl" aria-label="レシピカード">'
       + '<h3>レシピカード</h3>'
       + '<p>'+esc(r.cardDesc || "材料と作り方が1枚にまとまったレシピカードです。保存して、作るときに開いて使ってくださいね。")+'</p>'
-      + '<a class="card-dl-btn" href="'+r.cardPdf+'" download="'+esc(r.cardFile)+'" target="_blank" rel="noopener">'
+      + '<a class="card-dl-btn" href="'+r.cardPdf+'" target="_blank" rel="noopener">'
       + '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>'
-      + 'レシピカードのダウンロードはこちら</a>'
-      + '<p class="note">ボタンを押すとPDFがダウンロード／表示されます。そのまま保存して使ってくださいね。</p>'
+      + 'レシピカードのPDFを開く</a>'
+      + '<p class="note">ボタンを押すとPDFが開きます。開いた画面の共有・保存ボタンから保存して使ってくださいね。</p>'
       + '</section>'
     : "";
   var idx = RECIPES.indexOf(r);
@@ -796,6 +796,37 @@ function bindDynamic(){
       }
     });
   }
+  /* レシピカードPDF：公開版ではPDFが data: URI で埋め込まれ、LINE内ブラウザや
+     iOS Safari がそのままの遷移／ダウンロードをブロックして無反応になる。
+     Blob URL（application/pdf）に変換してから渡すと開ける・保存できる。 */
+  main.querySelectorAll(".card-dl-btn").forEach(function(btn){
+    btn.addEventListener("click", function(ev){
+      var href = btn.getAttribute("href") || "";
+      /* 実ファイル（assets/…pdf）なら通常の遷移で開けるのでそのまま。
+         data: URI のときだけ、タップの瞬間に同期で Blob URL 化する
+         （非同期だと iOS Safari 等でユーザー操作とみなされずブロックされる）。 */
+      if(href.indexOf("data:") !== 0) return;
+      ev.preventDefault();
+      try{
+        var b64 = href.slice(href.indexOf(",") + 1);
+        var bin = atob(b64);
+        var bytes = new Uint8Array(bin.length);
+        for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        var url = URL.createObjectURL(new Blob([bytes], {type:"application/pdf"}));
+        var a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+      }catch(err){
+        var note = btn.parentElement.querySelector(".note");
+        if(note) note.textContent = "うまく開けませんでした。ページを再読み込みして、もう一度ボタンを押してみてくださいね。";
+      }
+    });
+  });
   var printBtn = document.getElementById("print-open");
   var printPanel = document.getElementById("print-panel");
   if(printBtn && printPanel){
