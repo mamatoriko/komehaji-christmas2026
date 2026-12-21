@@ -363,6 +363,29 @@ footer .links span{margin:0 8px;text-decoration:underline;text-underline-offset:
 </style>
 </head>
 <body>
+<div id="live-countdown" style="background:#BC2929;color:#fff;text-align:center;padding:12px 16px;font-weight:900;font-size:17px;line-height:1.5"><span id="live-countdown-label">12/22 21:00 ラスト生LIVEまで</span><br>あと <span id="live-countdown-time">--時間--分--秒</span></div>
+<script>
+(function(){
+  var day1=new Date('2026-12-22T21:00:00+09:00').getTime();
+  var day2=new Date('2026-12-22T21:00:00+09:00').getTime();
+  var label=document.getElementById('live-countdown-label');
+  var el=document.getElementById('live-countdown-time');
+  function tick(){
+    var now=Date.now();
+    var target,labelText;
+    if(now<day1){target=day1;labelText='12/22 21:00 ラスト生LIVEまで';}
+    else if(now<day2){target=day2;labelText='12/22 21:00 ケーキLIVEまで';}
+    else{label.textContent='LIVEは終了しました';el.textContent='アーカイブで見られます';return;}
+    label.textContent=labelText;
+    var diff=target-now;
+    var h=Math.floor(diff/3600000);
+    var m=Math.floor(diff%3600000/60000);
+    var sec=Math.floor(diff%60000/1000);
+    el.textContent=h+'時間'+m+'分'+sec+'秒';
+  }
+  tick();setInterval(tick,1000);
+})();
+</script>
 <div class="page">
 
 <!-- 1. ファーストビュー -->
@@ -386,7 +409,7 @@ footer .links span{margin:0 8px;text-decoration:underline;text-underline-offset:
   <div class="price-box">
     <p class="when"><span class="date">12/21（月）21:00〜</span> <span class="nb">マルゲリータLIVE</span><br><span class="date">12/22（火）21:00〜</span> <span class="nb">ホワイトチョコケーキLIVE</span></p>
     <p class="price"><span class="nb">「米粉パンのはじめかた」</span><br><span class="buyout">買い切り</span><span class="yen"><span class="dg">9,800</span>円</span><span class="nb">（税込）</span></p>
-    <p class="countdown" id="countdown">12/21 21:00のLIVEまで、あと少し</p>
+    <p class="countdown" id="countdown">12/22 21:00 ラスト生LIVEまで、あと</p>
     <a class="cta" href="https://buy.stripe.com/aFa4gAbTp0I28sv5Tn3AY0h" target="_blank" rel="noopener"><span class="cta-main"><span class="nb">クリスマス企画に</span><span class="nb">参加する</span></span><span class="cta-sub"><span class="nb">カード決済／購入後すぐに</span><span class="nb">案内が</span><span class="nb">届きます</span></span></a>
     <p class="cta-note"><span class="nb">銀行振込を</span><span class="nb">ご希望の</span><span class="nb">方は、</span><a class="line-link" href="https://lin.ee/w43ZQFh" target="_blank" rel="noopener"><span class="nb">公式LINE</span></a><span class="nb">で「銀行」と</span><span class="nb">送ってください</span></p>
   </div>
@@ -807,7 +830,7 @@ el.querySelector('.cd-nums').innerHTML=fmt(diff);
 }
 function tick(){
 var now=Date.now();
-if(now<target){render('12/21 21:00のLIVEまで、あと',target-now);}
+if(now<target){render('12/22 21:00 ラスト生LIVEまで、あと',target2-now);}
 else if(now<target2){var jst=new Date(now+9*3600000);var dayWord=(jst.getUTCMonth()===11&&jst.getUTCDate()===22)?'本日':'明日';render(dayWord+'12/22 21:00、ケーキLIVE開催！あと',target2-now);}
 else if(lastLabel!=='end'){lastLabel='end';el.classList.add('cd-long');el.innerHTML='<span class="cd-shine" aria-hidden="true"></span><span class="cd-label">LIVEは終了しました。アーカイブで見られます</span>';}
 }
